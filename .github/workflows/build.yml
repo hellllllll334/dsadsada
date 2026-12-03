@@ -1,0 +1,41 @@
+name: Build jar
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # If src.zip was uploaded, unpack it into src/ (easy upload from a phone)
+      - name: Unpack src.zip
+        run: |
+          if [ -f src.zip ]; then rm -rf src && unzip -o -q src.zip; fi
+          find src -name '*.java'
+
+      - name: Prepare template
+        run: |
+          git clone https://github.com/MeteorDevelopment/meteor-addon-template template
+          cd template
+          git checkout 6b0dbef
+          rm -rf src
+          cp -r ../src ./src
+          sed -i 's/^archives_base_name=.*/archives_base_name=sky-builder/' gradle.properties
+          sed -i 's/^maven_group=.*/maven_group=com.sky/' gradle.properties
+          chmod +x gradlew
+
+      - name: Build
+        run: cd template && ./gradlew build --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sky-builder-jar
+          path: template/build/libs/*.jar
