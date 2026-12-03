@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "sky-builder",
+  "version": "${version}",
+  "name": "Sky Builder",
+  "description": "Meteor addon: elytra-flies around a Litematica schematic, prints it and refills from shulkers.",
+  "authors": ["Sky"],
+  "environment": "client",
+  "entrypoints": {
+    "meteor": ["com.sky.builder.SkyBuilderAddon"]
+  },
+  "depends": {
+    "java": ">=21",
+    "minecraft": "~1.21.11",
+    "meteor-client": "*"
+  }
+}
